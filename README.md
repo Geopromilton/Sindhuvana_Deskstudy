@@ -4,7 +4,10 @@ Interactive website built from the **Sindhuvana Water Planning Desk Study v5.0**
 
 It tells how water at the 468-home Sindhuvana campus (Sidlaghatta Taluk, Karnataka) is caught, stored, reused and returned to the ground, using 125 years of daily IMD rainfall (1901–2025), India-WRIS well records and geology, CGWB data and Google Earth Engine satellite analyses.
 
-## What is on the page
+## Pages
+Each top-menu item opens its own page (hash links such as `#reservoir`), starting from an Overview dashboard.
+
+## What is on the site
 - Site, land use and irrigation change (Landsat 1995–2025, Dynamic World)
 - 125 years of annual rainfall
 - **Reservoir simulator**: runs the daily storage balance over 1901–2025 in the browser (volume, draft, storm reserve)
@@ -31,6 +34,6 @@ python -m http.server 8000
 | `data/rain_daily.csv` | IMD daily rain at the site, 1901–2025 (engine input) |
 | `data/need_curve.json` | AquaTwin storage-need curve for this layout (precomputed with `m7f_drought.need_curve`) |
 | `py/` | Copies of the NBL engines, a small `aquatwin/common.py` shim, and `sv_lab.py`, which drives them |
-| `img/` | Parcel image, indicative siting and lineament map |
+| `img/` | Parcel image, indicative siting, lineament map and the overview concept image |
 
 This is a desk study before field work. Values change with season, rain year and test results; items marked *Provisional* are confirmed in Phase 1.
