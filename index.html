@@ -89,7 +89,7 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 </head>
 <body>
 <nav aria-label="Sections"><div class="wrap"><b>Sindhuvana <span>Water</span></b>
-<div class="links"><a href="#site">Site</a><a href="#land">Land</a><a href="#rain">Rain</a><a href="#reservoir">Reservoir</a><a href="#loop">Water loop</a><a href="#wells">Borewells</a><a href="#storms">Storms</a><a href="#evidence">Evidence</a><a href="#platform">Platform</a></div></div></nav>
+<div class="links"><a href="#site">Site</a><a href="#land">Land</a><a href="#rain">Rain</a><a href="#reservoir">Reservoir</a><a href="#loop">Water loop</a><a href="#wells">Borewells</a><a href="#storms">Storms</a><a href="#lab">Engine lab</a><a href="#evidence">Evidence</a><a href="#platform">Platform</a></div></div></nav>
 
 <header class="hero"><div class="wrap">
 <div class="hgrid">
@@ -247,6 +247,59 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 <div><p>Forty water bodies (330 ha) have beds above the site’s lowest ground, 32 of them to the west, so tank seepage can reach the aquifer under the site. Open water within 10 km ranged from 22 ha (2018) to 494 ha (2021) after the monsoon: the tanks are a rain-year resource.<span class="src" data-s="JRC Global Surface Water with Copernicus GLO-30 bed levels; Sentinel-2 MNDWI">JRC, Sentinel-2</span></p><p class="small mute">Point at a circle to read its area, distance and level.</p></div></div>
 </div></section>
 
+<section id="lab" class="band dark"><div class="wrap">
+<h2>Engine lab: run NBL-WaterPlan and NBL-AquaTwin</h2>
+<p>These are the same Python engines used for the desk study, running in your browser. Change the design and they re-run the full daily record from 1901 to 2025. Loading takes about 20–40 seconds the first time, as the browser downloads Python with NumPy and pandas (about 25 MB).<span class="src" data-s="NBL-WaterPlan closed_loop, rain_outlook, metrics; NBL-AquaTwin m7e_storm, m7f_drought (copies)">NBL engines</span></p>
+<div class="card" id="labGate" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
+<div><b id="labState">Engines not loaded</b><div class="small mute" id="labMsg">Nothing runs until you start the engines.</div></div>
+<button id="labGo" class="btn">Start the engines</button></div>
+<div id="labBody" hidden>
+<div class="seg" role="tablist" aria-label="Engine" style="margin:22px 0 18px"><button data-tab="wp" aria-pressed="true">WaterPlan: daily supply</button><button data-tab="at" aria-pressed="false">AquaTwin: storms</button><button data-tab="ol" aria-pressed="false">WaterPlan: next decade</button></div>
+
+<div data-pane="wp" class="grid2">
+<div class="card"><div class="ctl">
+<div><div class="small" style="font-weight:600;margin-bottom:6px">Supply case</div><div class="seg" role="group" aria-label="Case"><button data-case="A" aria-pressed="false">A two grades</button><button data-case="B" aria-pressed="true">B closed loop</button><button data-case="C" aria-pressed="false">C + roof chambers</button></div></div>
+<label for="lpP">Persons per flat <output id="lpPo"></output></label><input id="lpP" type="range" min="3" max="5" step="0.5" value="4">
+<label for="lpL">Litres per person per day <output id="lpLo"></output></label><input id="lpL" type="range" min="90" max="150" step="5" value="135">
+<label for="lpW">Productive borewells <output id="lpWo"></output></label><input id="lpW" type="range" min="0" max="8" step="1" value="3">
+<div><div class="small" style="font-weight:600;margin-bottom:6px">Yield per well, pumped 12 h/day</div><div class="seg" role="group" aria-label="Yield"><button data-ly="0.6" aria-pressed="false">0.6 L/s</button><button data-ly="1.0" aria-pressed="false">1.0 L/s</button><button data-ly="1.5" aria-pressed="true">1.5 L/s</button><button data-ly="3.3" aria-pressed="false">3.3 L/s</button></div></div>
+<label for="lpR">Covered reservoir <output id="lpRo"></output></label><input id="lpR" type="range" min="1000" max="15000" step="500" value="8000">
+<label for="lpO">RO recovery <output id="lpOo"></output></label><input id="lpO" type="range" min="0.65" max="0.85" step="0.05" value="0.75">
+<label for="lpG">Planted landscape <output id="lpGo"></output></label><input id="lpG" type="range" min="6000" max="18000" step="1000" value="12000">
+</div></div>
+<div><div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+<div class="kpi"><b id="oRel">–</b><small>days fully met on site</small></div>
+<div class="kpi"><b id="oExt">–</b><small>outside water, KLD average</small></div>
+<div class="kpi"><b id="oP90">–</b><small>outside water, 1-in-10 dry year, kL</small></div>
+<div class="kpi"><b id="oPump">–</b><small>groundwater pumped, KLD</small></div>
+<div class="kpi"><b id="oRej">–</b><small>RO reject to remove, KLD</small></div>
+<div class="kpi"><b id="oRes">–</b><small>resilience (recovery after a short day)</small></div></div>
+<div class="fig short" id="unmetFig"></div>
+<div class="legend"><span><i style="background:#d9784a"></i>Outside water needed in each year (kL)</span><span><i style="background:#8fd6dc"></i>Annual rain (mm, right)</span></div>
+<p class="small mute" id="oNote" style="margin-top:10px"></p></div>
+</div>
+
+<div data-pane="at" class="grid2" hidden>
+<div class="card"><div class="ctl">
+<div><div class="small" style="font-weight:600;margin-bottom:6px">Return period</div><div class="seg" role="group" aria-label="Return period"><button data-T="10" aria-pressed="false">10 yr</button><button data-T="25" aria-pressed="false">25 yr</button><button data-T="50" aria-pressed="false">50 yr</button><button data-T="100" aria-pressed="true">100 yr</button><button data-T="200" aria-pressed="false">200 yr</button></div></div>
+<div><div class="small" style="font-weight:600;margin-bottom:6px">Ground before the storm</div><div class="seg" role="group" aria-label="Ground"><button data-amc="II" aria-pressed="false">Normal</button><button data-amc="III" aria-pressed="true">Wet (after rain)</button></div></div>
+<div><div class="small" style="font-weight:600;margin-bottom:6px">Storm length</div><div class="seg" role="group" aria-label="Duration"><button data-dur="1" aria-pressed="false">1 hour burst</button><button data-dur="24" aria-pressed="true">24 hours</button></div></div>
+<label for="atR">Covered reservoir <output id="atRo"></output></label><input id="atR" type="range" min="2000" max="15000" step="500" value="8000">
+</div>
+<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b id="sMm">–</b><small>mm in a day (grid)</small></div><div class="kpi"><b id="sPt">–</b><small>mm at a point (≈ ×1.2)</small></div><div class="kpi"><b id="sPond">–</b><small>m³ of storage needed</small></div></div>
+<p class="small mute" id="sNote"></p></div>
+<div><h3>Monthly risk calendar for this reservoir</h3><div class="fig short" id="calFig2"></div><div class="legend"><span><i style="background:#d9784a"></i>Space kept empty (m³)</span><span><i style="background:#8fd6dc"></i>Free for supply (m³)</span></div>
+<p class="small mute" style="margin-top:8px">The reserve follows the largest day each month has seen in 125 years. Point at a bar for the record day.</p></div>
+</div>
+
+<div data-pane="ol" class="grid2" hidden>
+<div><p>WaterPlan builds possible next decades (2027–2036) by resampling the 125-year record and picks a dry (1-in-10), an expected and a wet (9-in-10) decade. A dry decade averages about 11% less rain than the expected one. These are possible futures, not forecasts.</p>
+<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="kpi"><b id="oD">–</b><small>mm/yr, dry decade</small></div><div class="kpi"><b id="oE">–</b><small>mm/yr, expected</small></div><div class="kpi"><b id="oW">–</b><small>mm/yr, wet decade</small></div></div></div>
+<div><div class="fig short" id="olFig"></div><div class="legend"><span><i style="background:#d9784a"></i>Dry</span><span><i style="background:#e8f1ef"></i>Expected</span><span><i style="background:#8fd6dc"></i>Wet</span></div></div>
+</div>
+</div>
+</div></section>
+
 <section id="evidence" class="band alt"><div class="wrap">
 <h2>What we know, and what Phase 1 must confirm</h2>
 <div class="grid2"><div class="scroll"><table class="stack"><thead><tr><th>Item</th><th>Value used</th><th>Confirmed by</th></tr></thead><tbody id="regT"></tbody></table></div>
@@ -257,10 +310,10 @@ html{scroll-padding-top:72px;scroll-behavior:smooth}
 
 <section id="platform" class="band dark"><div class="wrap">
 <h2>One water platform for every NBL site</h2>
-<p>This page is the first layer. The same data will drive NBL’s three water engines, so buyers see the story and the team sees live numbers.</p>
+<p>The story above and the engine lab share one set of data. WaterPlan and AquaTwin now run live in the lab; the Intelligence assistant comes next.</p>
 <div class="road" style="margin-top:22px">
-<div class="card"><h3>NBL-WaterPlan <span class="tag" style="background:#2a8fa033;color:#8fd6dc">Phase 2</span></h3><p class="small">Daily closed-loop water balance for any layout: occupancy, fittings, wells, RO recovery and reservoir, tested on 125 years.</p><ul><li>Case A, B and C side by side</li><li>Decade rain outlooks</li><li>Reliability, resilience, shortfall</li></ul></div>
-<div class="card"><h3>NBL-AquaTwin <span class="tag" style="background:#2a8fa033;color:#8fd6dc">Phase 2</span></h3><p class="small">Storm, drought and recharge planner with the monthly risk calendar and pond and recharge-well sizing.</p><ul><li>Pick a return period, see the pond</li><li>Drought years replayed</li><li>Recharge structure design</li></ul></div>
+<div class="card"><h3>NBL-WaterPlan <span class="tag" style="background:#2f8f5b44;color:#9be0b6">Live in the lab</span></h3><p class="small">Daily closed-loop water balance for any layout: occupancy, fittings, wells, RO recovery and reservoir, tested on 125 years.</p><ul><li>Case A, B and C side by side</li><li>Decade rain outlooks</li><li>Reliability, resilience, shortfall</li></ul></div>
+<div class="card"><h3>NBL-AquaTwin <span class="tag" style="background:#2f8f5b44;color:#9be0b6">Live in the lab</span></h3><p class="small">Storm, drought and recharge planner with the monthly risk calendar and pond and recharge-well sizing.</p><ul><li>Pick a return period, see the pond</li><li>Drought years replayed</li><li>Recharge structure design</li></ul></div>
 <div class="card"><h3>Water Intelligence <span class="tag" style="background:#2a8fa033;color:#8fd6dc">Phase 3</span></h3><p class="small">Ask questions in plain language; the assistant runs the engines and answers with charts and sources.</p><ul><li>“What if two wells fail in 2027?”</li><li>Siddanahalli and future sites</li><li>Sign-in for the NBL team</li></ul></div>
 </div></div></section>
 
@@ -403,6 +456,90 @@ s.innerHTML=g;tipBind(s)});
 const REG=[['Borewell yield','1.5 L/s per well, 12 h/day (WRIS)','Pumping tests'],['Reservoir volume','≈ 8,000 m³ (behaviour analysis)','Final layout, runoff coefficients'],['Runoff coefficients','Roof 0.95, paved 0.90, green CN 78','Site survey, soil tests'],['Boundary','9.00 acres (layout) vs 10.50 acres (KML)','DGPS survey, RTC'],['Upslope run-on','71 ha; 10–13 m³/s','Topographic survey'],['Groundwater quality','Nitrate > 45 mg/L in 22% of taluk samples','IS 10500 tests'],['Satellite thresholds','NDVI 0.40; MNDWI 0.1','Field check'],['Lineaments','Mainly 100–110°','UAV magnetics, ERT']];
 $('#regT').innerHTML=REG.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');
 }).catch(e=>{document.querySelectorAll('.fig').forEach(f=>f.innerHTML='<p class="small mute">The data could not be loaded.</p>');console.error(e)});
+}
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=(v,d=0)=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const tip=$('#tip');const show=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tip.style.top=(e.clientY+14)+'px'};
+const bindTip=s=>s.querySelectorAll('[data-t]').forEach(n=>{n.addEventListener('pointermove',e=>show(e,n.dataset.t));n.addEventListener('pointerleave',()=>tip.style.opacity=0)});
+const PY_FILES=['aquatwin/__init__.py','aquatwin/common.py','aquatwin/m7e_storm.py','aquatwin/m7f_drought.py','nblwaterplan/__init__.py','nblwaterplan/engine/__init__.py','nblwaterplan/engine/closed_loop.py','nblwaterplan/engine/rain_outlook.py','nblwaterplan/analysis/__init__.py','nblwaterplan/analysis/metrics.py','sv_lab.py'];
+let py=null,busy=false,again=null;
+const state={case:'B',persons:4,lpcd:135,wells:3,yield_lps:1.5,reservoir:8000,ro:0.75,planted:12000};
+const storm={T:100,amc:'III',dur:24,reservoir:8000};
+function svg(el,draw){let s=el.querySelector('svg');if(!s){s=document.createElementNS('http://www.w3.org/2000/svg','svg');el.appendChild(s);new ResizeObserver(()=>el._d&&el._d()).observe(el)}el._d=()=>draw(s,el.clientWidth,el.clientHeight);el._d()}
+function loadScript(src){return new Promise((ok,no)=>{const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=()=>no(new Error('Could not load '+src));document.head.appendChild(t)})}
+
+async function start(){
+  const msg=t=>$('#labMsg').textContent=t;$('#labGo').disabled=true;$('#labState').textContent='Starting the engines…';
+  try{
+    msg('Downloading Python (Pyodide)…');await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+    py=await loadPyodide();msg('Loading NumPy and pandas…');await py.loadPackage(['numpy','pandas']);
+    msg('Loading the NBL engines and 125 years of daily rain…');
+    for(const f of PY_FILES){const t=await (await fetch('py/'+f)).text();const dir=('/home/pyodide/lab/'+f).split('/').slice(0,-1).join('/');py.FS.mkdirTree(dir);py.FS.writeFile('/home/pyodide/lab/'+f,t)}
+    for(const f of ['rain_daily.csv','need_curve.json']){const b=new Uint8Array(await (await fetch('data/'+f)).arrayBuffer());py.FS.writeFile('/home/pyodide/lab/'+f,b)}
+    await py.runPythonAsync("import sys\nsys.path.insert(0,'/home/pyodide/lab')\nimport sv_lab as L");
+    msg('Fitting storms and reading the record…');
+    const info=JSON.parse(await py.runPythonAsync("L.setup('/home/pyodide/lab/rain_daily.csv','/home/pyodide/lab/need_curve.json')"));
+    $('#labState').textContent='Engines running';msg(`${fmt(info.days)} days of rain loaded (${info.years[0]}–${info.years[1]}). Change any input below.`);
+    $('#labGate').style.borderColor='#2f8f5b';$('#labGo').hidden=true;$('#labBody').hidden=false;
+    await runWP();await runStorm();await runOutlook();
+  }catch(e){console.error(e);$('#labState').textContent='The engines could not start';msg('Check the internet connection and try again. ('+(e.message||e)+')');$('#labGo').disabled=false}
+}
+$('#labGo').addEventListener('click',start);
+$('#labGo').className='seg';$('#labGo').style.cssText='font:600 15px Inter,sans-serif;padding:0 22px;min-height:48px;border:0;border-radius:10px;background:#b4532a;color:#fff;cursor:pointer';
+
+async function call(fn,cfg){return JSON.parse(await py.runPythonAsync(`L.${fn}(${JSON.stringify(JSON.stringify(cfg))})`))}
+async function runWP(){
+  if(!py)return;if(busy){again=runWP;return}busy=true;$('#oNote').textContent='Running 45,656 days…';
+  try{const r=await call('run_waterplan',state);drawWP(r)}catch(e){$('#oNote').textContent='Run failed: '+e.message}
+  busy=false;if(again){const f=again;again=null;f()}
+}
+function drawWP(r){
+  $('#oRel').textContent=(r.reliability*100).toFixed(1)+'%';$('#oExt').textContent=fmt(r.mean.unmet,1);$('#oP90').textContent=fmt(r.unmet_p90);
+  $('#oPump').textContent=fmt(r.mean.pumped,1);$('#oRej').textContent=fmt(r.mean.concentrate,1);$('#oRes').textContent=isFinite(r.resilience)?r.resilience.toFixed(2):'–';
+  const cap=r.bw_cap_m3d;
+  $('#oNote').textContent=`Case ${r.case}: ${fmt(r.people)} residents, demand ${fmt(r.demand_kld,1)} KLD on average (landscape peaks in March). Wells can give ${fmt(cap,1)} m³/day. `+
+   (r.worst_year?`Hardest year: ${r.worst_year}.`:'No outside water needed in any year.')+(r.case==='A'?' Case A reuses treated water for flushing and gardens only; roof water goes to recharge.':'');
+  svg($('#unmetFig'),(s,W,H)=>{const m={l:52,r:40,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,n=r.unmet_year.length,bw=iw/n;
+    const mx=Math.max(1000,...r.unmet_year);const top=Math.pow(10,Math.ceil(Math.log10(mx)));const max=mx<=top/2?top/2:top;
+    let g='';for(let k=0;k<=4;k++){const v=max*k/4,y=m.t+ih-ih*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#fff" opacity=".1"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#cfe3df">${fmt(v)}</text>`}
+    r.unmet_year.forEach((v,i)=>{const h=ih*v/max;if(h>0)g+=`<rect x="${m.l+i*bw}" y="${m.t+ih-h}" width="${Math.max(bw-.5,.6)}" height="${h}" fill="#d9784a" data-t="${1901+i}: ${fmt(v)} kL from outside; rain ${fmt(r.rain_year[i])} mm"/>`});
+    let p='';r.rain_year.forEach((v,i)=>{p+=(p?'L':'M')+(m.l+(i+.5)*bw)+' '+(m.t+ih-ih*Math.min(v,1500)/1500)});g+=`<path d="${p}" fill="none" stroke="#8fd6dc" stroke-width="1.2" opacity=".8"/>`;
+    [0,500,1000,1500].forEach(v=>{g+=`<text x="${W-m.r+6}" y="${m.t+ih-ih*v/1500+4}" font-size="11" fill="#8fd6dc">${v}</text>`});
+    [1901,1950,2000,2025].forEach(y=>g+=`<text x="${m.l+(y-1901+.5)*bw}" y="${H-6}" text-anchor="middle" font-size="11" fill="#cfe3df">${y}</text>`);
+    if(!r.unmet_year.some(v=>v>0))g+=`<text x="${m.l+iw/2}" y="${m.t+ih/2}" text-anchor="middle" font-size="14" fill="#cfe3df">No outside water needed in any year</text>`;
+    s.innerHTML=g;bindTip(s)});
+}
+let tmr;const queue=()=>{clearTimeout(tmr);tmr=setTimeout(runWP,250)};
+const sliders=[['#lpP','persons',v=>v+' persons'],['#lpL','lpcd',v=>v+' L'],['#lpW','wells',v=>v],['#lpR','reservoir',v=>fmt(v)+' m³'],['#lpO','ro',v=>Math.round(v*100)+'%'],['#lpG','planted',v=>fmt(v)+' m²']];
+sliders.forEach(([id,k,f])=>{const el=$(id),o=$(id+'o');const up=()=>{state[k]=+el.value;o.textContent=f(+el.value)};up();el.addEventListener('input',()=>{up();queue()})});
+const segBind=(attr,obj,key,num,fn)=>$$(`[data-${attr}]`).forEach(b=>b.addEventListener('click',()=>{obj[key]=num?+b.dataset[attr]:b.dataset[attr];$$(`[data-${attr}]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn()}));
+segBind('case',state,'case',false,queue);segBind('ly',state,'yield_lps',true,queue);
+$$('[data-tab]').forEach(b=>b.addEventListener('click',()=>{$$('[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.tab);$$('[data-pane] .fig').forEach(f=>f._d&&f._d())}));
+
+async function runStorm(){if(!py)return;const r=await call('run_storm',storm);
+  $('#sMm').textContent=fmt(r.mm,1);$('#sPt').textContent=fmt(r.point_mm,0);$('#sPond').textContent=r.pond_m3==null?'–':fmt(r.pond_m3);
+  const oct=r.calendar[9].keep_free;
+  $('#sNote').textContent=r.pond_m3==null?'':(r.pond_m3<=oct?`Fits inside the largest monthly reserve (${fmt(oct)} m³ in October).`:`More than the largest monthly reserve (${fmt(oct)} m³): this storm would spill unless the reservoir is drawn down further.`)+' Grid rain is the IMD 0.25° value; a single gauge reads about 20% more.';
+  svg($('#calFig2'),(s,W,H)=>{const m={l:46,r:8,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,max=storm.reservoir,bw=iw/12;let g='';
+    for(let k=0;k<=4;k++){const y=m.t+ih-ih*k/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#fff" opacity=".1"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#cfe3df">${fmt(max*k/4)}</text>`}
+    r.calendar.forEach((c,k)=>{const f=Math.min(c.keep_free,max),x=m.l+k*bw+bw*.14,w=bw*.72,hf=ih*f/max;
+      g+=`<rect x="${x}" y="${m.t}" width="${w}" height="${ih-hf}" fill="#8fd6dc" opacity=".55" data-t="${c.month}: ${fmt(max-f)} m³ free for supply"/><rect x="${x}" y="${m.t+ih-hf}" width="${w}" height="${hf}" fill="#d9784a" data-t="${c.month}: keep ${fmt(c.keep_free)} m³ empty<br>Record day ${c.max_day_mm} mm (${c.max_day_year})"/>`;
+      g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle" font-size="11" fill="#cfe3df">${c.month[0]}</text>`});s.innerHTML=g;bindTip(s)});
+}
+const sQ=()=>{clearTimeout(tmr);tmr=setTimeout(runStorm,200)};
+segBind('T',storm,'T',true,sQ);segBind('amc',storm,'amc',false,sQ);segBind('dur',storm,'dur',true,sQ);
+{const el=$('#atR'),o=$('#atRo');const up=()=>{storm.reservoir=+el.value;o.textContent=fmt(+el.value)+' m³'};up();el.addEventListener('input',()=>{up();sQ()})}
+
+async function runOutlook(){if(!py)return;const r=await call('run_outlook',{});const F=r.futures;
+  $('#oD').textContent=fmt(F.dry.mean);$('#oE').textContent=fmt(F.expected.mean);$('#oW').textContent=fmt(F.wet.mean);
+  svg($('#olFig'),(s,W,H)=>{const m={l:46,r:10,t:10,b:24},iw=W-m.l-m.r,ih=H-m.t-m.b,max=1400,n=10;let g='';
+    for(let v=0;v<=max;v+=350){const y=m.t+ih-ih*v/max;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y}" y2="${y}" stroke="#fff" opacity=".1"/><text x="${m.l-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#cfe3df">${v}</text>`}
+    [['dry','#d9784a'],['expected','#e8f1ef'],['wet','#8fd6dc']].forEach(([k,c])=>{let p='';F[k].annual.forEach((v,i)=>{const x=m.l+iw*(i+.5)/n,y=m.t+ih-ih*v/max;p+=(p?'L':'M')+x+' '+y;g+=`<circle cx="${x}" cy="${y}" r="3.5" fill="${c}" data-t="${k} decade, ${2027+i}: ${fmt(v)} mm"/>`});g=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2"/>`+g});
+    for(let i=0;i<n;i+=(W<520?3:1))g+=`<text x="${m.l+iw*(i+.5)/n}" y="${H-6}" text-anchor="middle" font-size="11" fill="#cfe3df">${2027+i}</text>`;s.innerHTML=g;bindTip(s)});
+}
 }
 </script>
 </body>
