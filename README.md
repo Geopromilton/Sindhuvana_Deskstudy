@@ -1,0 +1,32 @@
+# Sindhuvana Water Story
+
+Interactive website built from the **Sindhuvana Water Planning Desk Study v5.0** (Nature Based Living, December 2026).
+
+It tells how water at the 468-home Sindhuvana campus (Sidlaghatta Taluk, Karnataka) is caught, stored, reused and returned to the ground, using 125 years of daily IMD rainfall (1901–2025), India-WRIS well records and geology, CGWB data and Google Earth Engine satellite analyses.
+
+## What is on the page
+- Site, land use and irrigation change (Landsat 1995–2025, Dynamic World)
+- 125 years of annual rainfall
+- **Reservoir simulator**: runs the daily storage balance over 1901–2025 in the browser (volume, draft, storm reserve)
+- Case A and Case B water loops
+- Borewell yields from India-WRIS and a wells-needed tool
+- 100-year storm reserve calendar and the 30 m water-body inventory
+- Evidence and provisional register
+
+## Run locally
+The page loads its data with `fetch`, so serve the folder instead of opening the file directly:
+
+```bash
+python -m http.server 8000
+# then open http://localhost:8000
+```
+
+## Files
+| Path | Content |
+|---|---|
+| `index.html` | The page (HTML, CSS and JavaScript in one file) |
+| `data/site.json` | Rainfall, satellite, yield, reservoir and water-body data |
+| `data/inflow.json` | Daily collectable runoff 1901–2025 (m³/day) for the simulator |
+| `img/` | Parcel image, indicative siting and lineament map |
+
+This is a desk study before field work. Values change with season, rain year and test results; items marked *Provisional* are confirmed in Phase 1.
